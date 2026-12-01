@@ -7,11 +7,27 @@ create table if not exists public.transactions (
   amount      numeric(12, 2) not null check (amount > 0),
   date        date not null,
   type        text not null check (type in ('receita', 'despesa')),
-  category    text not null check (category in (
-                'Alimentação', 'Transporte', 'Moradia', 'Lazer', 'Saúde',
-                'Educação', 'Salário', 'Freelance', 'Outros')),
+  category    text not null,
   created_at  timestamptz not null default now()
 );
+
+-- Categorias aceitas. Recriada a cada execução, para que mudanças na lista
+-- (ex.: Moradia → Aluguel, Alimentação → Restaurante, novas categorias) valham também em bancos existentes.
+alter table public.transactions drop constraint if exists transactions_category_check;
+update public.transactions set category = 'Aluguel' where category = 'Moradia';
+update public.transactions set category = 'Restaurante' where category = 'Alimentação';
+alter table public.transactions add constraint transactions_category_check
+  check (category in (
+    'Supermercado', 'Restaurante', 'Transporte', 'Aluguel', 'Lazer', 'Saúde', 'Educação',
+    'Diarista', 'Salário', 'Freelance', 'Outros'));
+
+-- Moeda da transação e cotação congelada no lançamento (quantos reais valia 1 euro).
+-- "add column if not exists" permite rodar este script de novo num banco já existente.
+alter table public.transactions
+  add column if not exists currency text not null default 'EUR'
+    check (currency in ('EUR', 'BRL')),
+  add column if not exists exchange_rate numeric(12, 6)
+    check (exchange_rate > 0);
 
 create index if not exists transactions_user_date_idx
   on public.transactions (user_id, date desc);

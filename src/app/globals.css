@@ -89,8 +89,8 @@
   /* Finanças: receita / despesa */
   --income: oklch(0.596 0.145 163.2);
   --income-soft: oklch(0.979 0.021 166.1);
-  --expense: oklch(0.586 0.253 17.6);
-  --expense-soft: oklch(0.969 0.015 12.4);
+  --expense: oklch(0.62 0.2 42);
+  --expense-soft: oklch(0.98 0.016 73.7);
 
   /* Cores das categorias (ordem fixa, validada para daltonismo) */
   --series-1: #257de0;
@@ -100,6 +100,8 @@
   --series-5: #ee7fac;
   --series-6: #008a17;
   --series-7: #6a4ce2;
+  --series-8: #ec4647;
+  --series-other: #8c8c8c; /* "Outros": cinza neutro, fora da paleta de cores */
 }
 
 .dark {
@@ -137,8 +139,8 @@
 
   --income: oklch(0.765 0.177 163.2);
   --income-soft: oklch(0.696 0.17 162.5 / 15%);
-  --expense: oklch(0.712 0.194 13.4);
-  --expense-soft: oklch(0.645 0.246 16.4 / 15%);
+  --expense: oklch(0.75 0.183 55.9);
+  --expense-soft: oklch(0.705 0.213 47.6 / 15%);
 
   --series-1: #338ced;
   --series-2: #e76624;
@@ -147,6 +149,8 @@
   --series-5: #e24d8b;
   --series-6: #0aac23;
   --series-7: #9887ef;
+  --series-8: #eb6263;
+  --series-other: #9c9c9c;
 }
 
 @layer base {

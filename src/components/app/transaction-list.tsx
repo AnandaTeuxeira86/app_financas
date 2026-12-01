@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { toast } from "sonner"
-import { MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { PencilIcon, Trash2Icon } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,12 +15,6 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
@@ -30,16 +24,31 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatCurrency, formatDate, type Transaction } from "@/lib/finance"
+import { useDisplayCurrency } from "@/hooks/use-display-currency"
+import { convertAmount, formatMoney } from "@/lib/currency"
+import { formatDate, type Transaction } from "@/lib/finance"
 import { cn } from "@/lib/utils"
 import { errorMessage } from "@/lib/errors"
 
+/** Valor original do lançamento e, se for de outra moeda, o equivalente na moeda de exibição. */
 function Amount({ t }: { t: Transaction }) {
+  const { currency: display, format } = useDisplayCurrency()
   const income = t.type === "receita"
+  const foreign = t.currency !== display
   return (
-    <span className={cn("font-medium tabular-nums", income ? "text-income" : "text-expense")}>
-      {income ? "+ " : "− "}
-      {formatCurrency(t.amount)}
+    <span className="inline-flex flex-col items-end leading-tight">
+      <span className={cn("font-medium tabular-nums", income ? "text-income" : "text-expense")}>
+        {income ? "+ " : "− "}
+        {formatMoney(t.amount, t.currency)}
+      </span>
+      {foreign && t.exchange_rate && (
+        <span
+          className="text-xs text-muted-foreground tabular-nums"
+          title={`Cotação usada: 1 € = ${formatMoney(t.exchange_rate, "BRL")}`}
+        >
+          ≈ {format(convertAmount(t.amount, t.currency, display, t.exchange_rate))}
+        </span>
+      )}
     </span>
   )
 }
@@ -55,25 +64,32 @@ function RowActions({
 }) {
   if (!onEdit && !onDelete) return null
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon-sm" aria-label={`Ações para ${t.description}`} />}
-      >
-        <MoreHorizontalIcon />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {onEdit && (
-          <DropdownMenuItem onClick={() => onEdit(t)}>
-            <PencilIcon /> Editar
-          </DropdownMenuItem>
-        )}
-        {onDelete && (
-          <DropdownMenuItem variant="destructive" onClick={() => onDelete(t)}>
-            <Trash2Icon /> Excluir
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex shrink-0 items-center justify-end gap-0.5">
+      {onEdit && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          title="Editar"
+          aria-label={`Editar ${t.description}`}
+          className="text-muted-foreground hover:text-primary"
+          onClick={() => onEdit(t)}
+        >
+          <PencilIcon />
+        </Button>
+      )}
+      {onDelete && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          title="Excluir"
+          aria-label={`Excluir ${t.description}`}
+          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          onClick={() => onDelete(t)}
+        >
+          <Trash2Icon />
+        </Button>
+      )}
+    </div>
   )
 }
 
@@ -133,7 +149,9 @@ export function TransactionList({
               <TableHead>Descrição</TableHead>
               <TableHead>Categoria</TableHead>
               <TableHead className="text-right">Valor</TableHead>
-              <TableHead className="w-10" />
+              <TableHead className="w-20 text-right">
+                <span className="sr-only">Ações</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -159,7 +177,7 @@ export function TransactionList({
       {/* Mobile: lista */}
       <ul className={cn("divide-y", !compact && "md:hidden")}>
         {transactions.map((t) => (
-          <li key={t.id} className="flex items-center gap-3 py-3">
+          <li key={t.id} className="flex items-center gap-2 py-3">
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{t.description}</p>
               <p className="text-xs text-muted-foreground">

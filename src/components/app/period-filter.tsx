@@ -24,9 +24,6 @@ export function PeriodFilter({
   month: number
   onChange: (year: number, month: number) => void
 }) {
-  const years = yearOptions()
-  if (!years.includes(String(year))) years.push(String(year))
-
   return (
     <div className="flex gap-2">
       <Select
@@ -45,19 +42,28 @@ export function PeriodFilter({
           ))}
         </SelectContent>
       </Select>
-      <Select value={String(year)} onValueChange={(v) => v !== null && onChange(Number(v), month)}>
-        <SelectTrigger className="w-24" aria-label="Ano">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {years.map((y) => (
-            <SelectItem key={y} value={y}>
-              {y}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <YearSelect year={year} onChange={(y) => onChange(y, month)} />
     </div>
+  )
+}
+
+export function YearSelect({ year, onChange }: { year: number; onChange: (year: number) => void }) {
+  const years = yearOptions()
+  if (!years.includes(String(year))) years.push(String(year))
+
+  return (
+    <Select value={String(year)} onValueChange={(v) => v !== null && onChange(Number(v))}>
+      <SelectTrigger className="w-24" aria-label="Ano">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {years.map((y) => (
+          <SelectItem key={y} value={y}>
+            {y}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }
 

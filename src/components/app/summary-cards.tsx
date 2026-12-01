@@ -1,8 +1,10 @@
+"use client"
+
 import { ArrowDownRightIcon, ArrowUpRightIcon, ScaleIcon } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { formatCurrency } from "@/lib/finance"
 import { cn } from "@/lib/utils"
+import { useDisplayCurrency } from "@/hooks/use-display-currency"
 
 export function SummaryCards({
   income,
@@ -15,6 +17,7 @@ export function SummaryCards({
   balance: number
   loading: boolean
 }) {
+  const { format } = useDisplayCurrency()
   const cards = [
     {
       title: "Receitas",
@@ -54,7 +57,7 @@ export function SummaryCards({
               <Skeleton className="h-8 w-32" />
             ) : (
               <p className={cn("text-2xl font-semibold tracking-tight tabular-nums", tone)}>
-                {formatCurrency(value)}
+                {format(value)}
               </p>
             )}
           </CardContent>

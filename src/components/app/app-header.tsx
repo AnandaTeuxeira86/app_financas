@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
-import { LayoutDashboardIcon, ListIcon, LogOutIcon, UserIcon } from "lucide-react"
+import { CalendarRangeIcon, LayoutDashboardIcon, ListIcon, LogOutIcon, UserIcon } from "lucide-react"
+import { CurrencyToggle } from "@/components/app/currency-toggle"
 import { Logo } from "@/components/app/logo"
 import { ThemeToggle } from "@/components/app/theme-toggle"
 import { Button } from "@/components/ui/button"
@@ -22,6 +23,7 @@ import { cn } from "@/lib/utils"
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
   { href: "/transacoes", label: "Transações", icon: ListIcon },
+  { href: "/anual", label: "Anual", icon: CalendarRangeIcon },
 ]
 
 export function AppHeader() {
@@ -71,6 +73,7 @@ export function AppHeader() {
         <Logo href="/dashboard" />
         <nav className="hidden items-center gap-1 sm:flex">{navLinks("")}</nav>
         <div className="ml-auto flex items-center gap-1">
+          <CurrencyToggle />
           <ThemeToggle />
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -92,7 +95,7 @@ export function AppHeader() {
         </div>
       </div>
       {/* Navegação inferior no mobile */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-1 border-t bg-background p-2 sm:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-1 border-t bg-background p-2 sm:hidden">
         {navLinks("justify-center")}
       </nav>
     </header>

@@ -10,11 +10,12 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useDisplayCurrency } from "@/hooks/use-display-currency"
 import { useTransactions } from "@/hooks/use-transactions"
 import {
   CATEGORIES,
+  convertAll,
   downloadCSV,
-  formatCurrency,
   periodLabel,
   summarize,
   type Transaction,
@@ -53,7 +54,8 @@ function Transactions({ initial }: { initial: Period }) {
     )
   }, [transactions, category, search])
 
-  const totals = useMemo(() => summarize(filtered), [filtered])
+  const { currency, format } = useDisplayCurrency()
+  const totals = useMemo(() => summarize(convertAll(filtered, currency)), [filtered, currency])
 
   function openNew() {
     setEditing(null)
@@ -74,7 +76,7 @@ function Transactions({ initial }: { initial: Period }) {
       period.month === 0
         ? `${period.year}`
         : `${period.year}-${String(period.month).padStart(2, "0")}`
-    downloadCSV(filtered, `transacoes-${suffix}.csv`)
+    downloadCSV(filtered, `transacoes-${suffix}.csv`, currency)
   }
 
   return (
@@ -138,19 +140,19 @@ function Transactions({ initial }: { initial: Period }) {
               <span>
                 Receitas:{" "}
                 <span className="font-medium text-income tabular-nums">
-                  {formatCurrency(totals.income)}
+                  {format(totals.income)}
                 </span>
               </span>
               <span>
                 Despesas:{" "}
                 <span className="font-medium text-expense tabular-nums">
-                  {formatCurrency(totals.expense)}
+                  {format(totals.expense)}
                 </span>
               </span>
               <span>
                 Saldo:{" "}
                 <span className="font-medium text-foreground tabular-nums">
-                  {formatCurrency(totals.balance)}
+                  {format(totals.balance)}
                 </span>
               </span>
             </div>

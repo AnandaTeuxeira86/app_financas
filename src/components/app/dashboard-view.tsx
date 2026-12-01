@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useMemo, useState } from "react"
 import { ArrowRightIcon, PlusIcon } from "lucide-react"
 import { ExpenseChart } from "@/components/app/expense-chart"
+import { MonthlyChart } from "@/components/app/monthly-chart"
 import { PeriodFilter, WithCurrentPeriod, type Period } from "@/components/app/period-filter"
 import { SummaryCards } from "@/components/app/summary-cards"
 import { TransactionDialog } from "@/components/app/transaction-dialog"
@@ -11,7 +12,14 @@ import { TransactionList } from "@/components/app/transaction-list"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useTransactions } from "@/hooks/use-transactions"
-import { expensesByCategory, periodLabel, summarize } from "@/lib/finance"
+import { useDisplayCurrency } from "@/hooks/use-display-currency"
+import {
+  convertAll,
+  expensesByCategory,
+  periodLabel,
+  summarize,
+  type Transaction,
+} from "@/lib/finance"
 
 export function DashboardView() {
   return <WithCurrentPeriod>{(period) => <Dashboard initial={period} />}</WithCurrentPeriod>
@@ -20,10 +28,28 @@ export function DashboardView() {
 function Dashboard({ initial }: { initial: Period }) {
   const [period, setPeriod] = useState(initial)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const { transactions, loading, error, create } = useTransactions(period.year, period.month)
+  const [editing, setEditing] = useState<Transaction | null>(null)
+  const { transactions, loading, error, create, update, remove } = useTransactions(
+    period.year,
+    period.month
+  )
+  const isYear = period.month === 0
 
-  const totals = useMemo(() => summarize(transactions), [transactions])
-  const byCategory = useMemo(() => expensesByCategory(transactions), [transactions])
+  function openNew() {
+    setEditing(null)
+    setDialogOpen(true)
+  }
+
+  function openEdit(t: Transaction) {
+    setEditing(t)
+    setDialogOpen(true)
+  }
+
+  // Totais e gráficos na moeda de exibição; a lista mostra o valor original de cada lançamento.
+  const { currency } = useDisplayCurrency()
+  const shown = useMemo(() => convertAll(transactions, currency), [transactions, currency])
+  const totals = useMemo(() => summarize(shown), [shown])
+  const byCategory = useMemo(() => expensesByCategory(shown), [shown])
 
   return (
     <div className="space-y-6">
@@ -40,7 +66,7 @@ function Dashboard({ initial }: { initial: Period }) {
             month={period.month}
             onChange={(year, month) => setPeriod({ year, month })}
           />
-          <Button onClick={() => setDialogOpen(true)}>
+          <Button onClick={openNew}>
             <PlusIcon /> Nova transação
           </Button>
         </div>
@@ -53,6 +79,9 @@ function Dashboard({ initial }: { initial: Period }) {
       )}
 
       <SummaryCards {...totals} loading={loading} />
+
+      {/* No modo "Ano inteiro", mostra a evolução mês a mês */}
+      {isYear && <MonthlyChart transactions={shown} year={period.year} loading={loading} />}
 
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="lg:col-span-3">
@@ -70,13 +99,20 @@ function Dashboard({ initial }: { initial: Period }) {
               compact
               transactions={transactions.slice(0, 6)}
               loading={loading}
+              onEdit={openEdit}
+              onDelete={remove}
               emptyMessage="Nenhuma transação neste período."
             />
           </CardContent>
         </Card>
       </div>
 
-      <TransactionDialog open={dialogOpen} onOpenChange={setDialogOpen} onSubmit={create} />
+      <TransactionDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        transaction={editing}
+        onSubmit={(input) => (editing ? update(editing.id, input) : create(input))}
+      />
     </div>
   )
 }

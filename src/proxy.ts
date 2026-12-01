@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env"
 
-const PROTECTED = ["/dashboard", "/transacoes"]
+const PROTECTED = ["/dashboard", "/transacoes", "/anual"]
 const AUTH_PAGES = ["/login", "/cadastro"]
 
 export async function proxy(request: NextRequest) {

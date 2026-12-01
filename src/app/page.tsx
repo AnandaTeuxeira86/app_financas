@@ -1,7 +1,7 @@
 import Link from "next/link"
 import {
   ArrowRightIcon,
-  DownloadIcon,
+  CoinsIcon,
   FilterIcon,
   PieChartIcon,
   ShieldCheckIcon,
@@ -22,17 +22,17 @@ const features = [
   {
     icon: TagsIcon,
     title: "Categorias prontas",
-    text: "Alimentação, Moradia, Transporte, Salário e mais — sem configurar nada.",
+    text: "Supermercado, Restaurante, Aluguel, Diarista e mais — sem configurar nada.",
   },
   {
     icon: FilterIcon,
-    title: "Filtros e busca",
-    text: "Encontre qualquer lançamento por mês, ano, categoria ou descrição.",
+    title: "Filtros e exportação",
+    text: "Encontre qualquer lançamento por mês, categoria ou descrição e exporte para o Excel.",
   },
   {
-    icon: DownloadIcon,
-    title: "Exportar CSV",
-    text: "Leve suas transações filtradas para o Excel ou Google Planilhas em um clique.",
+    icon: CoinsIcon,
+    title: "Euro e real",
+    text: "Lance em € ou R$ com a cotação do dia guardada, e veja tudo na moeda que preferir.",
   },
   {
     icon: SmartphoneIcon,
@@ -69,7 +69,7 @@ export default function LandingPage() {
               Gratuito e sem planilhas
             </span>
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-              Saiba para onde vai cada real do seu mês.
+              Saiba para onde vai cada centavo do seu mês.
             </h1>
             <p className="max-w-md text-lg text-muted-foreground text-pretty">
               Registre receitas e despesas em segundos e acompanhe seu saldo num dashboard limpo e
@@ -120,8 +120,8 @@ export default function LandingPage() {
 /** Prévia estática do dashboard, ilustrativa. */
 function HeroPreview() {
   const rows = [
-    { label: "Moradia", value: 62, color: "var(--series-3)" },
-    { label: "Alimentação", value: 41, color: "var(--series-1)" },
+    { label: "Aluguel", value: 62, color: "var(--series-3)" },
+    { label: "Supermercado", value: 41, color: "var(--series-7)" },
     { label: "Transporte", value: 23, color: "var(--series-2)" },
     { label: "Lazer", value: 14, color: "var(--series-4)" },
   ]
@@ -129,9 +129,9 @@ function HeroPreview() {
     <div className="rounded-2xl border bg-background p-5 shadow-sm" aria-hidden>
       <div className="grid grid-cols-3 gap-3">
         {[
-          ["Receitas", "R$ 6.200", "text-income"],
-          ["Despesas", "R$ 4.150", "text-expense"],
-          ["Saldo", "R$ 2.050", "text-foreground"],
+          ["Receitas", "€ 3.200", "text-income"],
+          ["Despesas", "€ 2.150", "text-expense"],
+          ["Saldo", "€ 1.050", "text-foreground"],
         ].map(([label, value, color]) => (
           <div key={label} className="rounded-lg border p-3">
             <p className="text-xs text-muted-foreground">{label}</p>

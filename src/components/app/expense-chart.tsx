@@ -3,11 +3,13 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { CATEGORY_COLORS, formatCurrency, type Category } from "@/lib/finance"
+import { useDisplayCurrency } from "@/hooks/use-display-currency"
+import { CATEGORY_COLORS, type Category } from "@/lib/finance"
 
 type Slice = { category: Category; value: number }
 
 export function ExpenseChart({ data, loading }: { data: Slice[]; loading: boolean }) {
+  const { format } = useDisplayCurrency()
   const total = data.reduce((sum, d) => sum + d.value, 0)
 
   return (
@@ -51,7 +53,7 @@ export function ExpenseChart({ data, loading }: { data: Slice[]; loading: boolea
                         <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-md">
                           <p className="font-medium">{p.category}</p>
                           <p className="text-muted-foreground tabular-nums">
-                            {formatCurrency(p.value)} · {((p.value / total) * 100).toFixed(1)}%
+                            {format(p.value)} · {((p.value / total) * 100).toFixed(1)}%
                           </p>
                         </div>
                       )
@@ -61,7 +63,7 @@ export function ExpenseChart({ data, loading }: { data: Slice[]; loading: boolea
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-xs text-muted-foreground">Total</span>
-                <span className="text-sm font-semibold tabular-nums">{formatCurrency(total)}</span>
+                <span className="text-sm font-semibold tabular-nums">{format(total)}</span>
               </div>
             </div>
 
@@ -78,7 +80,7 @@ export function ExpenseChart({ data, loading }: { data: Slice[]; loading: boolea
                     {((d.value / total) * 100).toFixed(0)}%
                   </span>
                   <span className="w-28 text-right font-medium tabular-nums">
-                    {formatCurrency(d.value)}
+                    {format(d.value)}
                   </span>
                 </li>
               ))}
