@@ -17,12 +17,12 @@ const features = [
   {
     icon: PieChartIcon,
     title: "Dashboard visual",
-    text: "Receitas, despesas e saldo do mês num relance, com gráfico de gastos por categoria.",
+    text: "Total gasto, média e maior categoria do mês num relance, com gráfico por categoria.",
   },
   {
     icon: TagsIcon,
     title: "Categorias prontas",
-    text: "Supermercado, Restaurante, Aluguel, Diarista e mais — sem configurar nada.",
+    text: "Supermercado, Restaurante, Aluguel, Vestuário e mais — sem configurar nada.",
   },
   {
     icon: FilterIcon,
@@ -65,14 +65,14 @@ export default function LandingPage() {
       <main className="flex-1">
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
           <div className="space-y-6">
-            <span className="inline-flex rounded-full bg-income-soft px-3 py-1 text-xs font-medium text-income">
+            <span className="inline-flex rounded-full bg-expense-soft px-3 py-1 text-xs font-medium text-expense">
               Gratuito e sem planilhas
             </span>
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
               Saiba para onde vai cada centavo do seu mês.
             </h1>
             <p className="max-w-md text-lg text-muted-foreground text-pretty">
-              Registre receitas e despesas em segundos e acompanhe seu saldo num dashboard limpo e
+              Registre seus gastos em segundos e veja para onde vai o dinheiro num dashboard limpo e
               direto ao ponto.
             </p>
             <div className="flex flex-wrap gap-3">
@@ -129,9 +129,9 @@ function HeroPreview() {
     <div className="rounded-2xl border bg-background p-5 shadow-sm" aria-hidden>
       <div className="grid grid-cols-3 gap-3">
         {[
-          ["Receitas", "€ 3.200", "text-income"],
-          ["Despesas", "€ 2.150", "text-expense"],
-          ["Saldo", "€ 1.050", "text-foreground"],
+          ["Total gasto", "€ 2.150", "text-expense"],
+          ["Média/dia", "€ 71,67", "text-foreground"],
+          ["Maior", "Aluguel", "text-foreground"],
         ].map(([label, value, color]) => (
           <div key={label} className="rounded-lg border p-3">
             <p className="text-xs text-muted-foreground">{label}</p>

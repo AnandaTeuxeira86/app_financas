@@ -1,37 +1,25 @@
 import { convertAmount, type Currency } from "./currency"
 
-export type TransactionType = "receita" | "despesa"
+/**
+ * O app registra apenas despesas. A coluna `type` continua no banco (sempre "despesa");
+ * eventuais receitas antigas são ignoradas na consulta.
+ */
+export type TransactionType = "despesa"
 
 export const CATEGORIES = [
   "Supermercado",
   "Restaurante",
   "Transporte",
   "Aluguel",
+  "Vestuário",
   "Lazer",
   "Saúde",
   "Educação",
   "Diarista",
-  "Salário",
-  "Freelance",
   "Outros",
 ] as const
 
 export type Category = (typeof CATEGORIES)[number]
-
-export const CATEGORIES_BY_TYPE: Record<TransactionType, Category[]> = {
-  receita: ["Salário", "Freelance", "Outros"],
-  despesa: [
-    "Supermercado",
-    "Restaurante",
-    "Transporte",
-    "Aluguel",
-    "Lazer",
-    "Saúde",
-    "Educação",
-    "Diarista",
-    "Outros",
-  ],
-}
 
 /**
  * Cor fixa por categoria (a cor segue a categoria, nunca a posição no ranking).
@@ -42,13 +30,12 @@ export const CATEGORY_COLORS: Record<Category, string> = {
   Restaurante: "var(--series-1)",
   Transporte: "var(--series-2)",
   Aluguel: "var(--series-3)",
+  Vestuário: "var(--series-9)",
   Lazer: "var(--series-4)",
   Saúde: "var(--series-5)",
   Educação: "var(--series-6)",
   Diarista: "var(--series-8)",
   Outros: "var(--series-other)",
-  Salário: "var(--series-1)",
-  Freelance: "var(--series-3)",
 }
 
 export interface Transaction {
@@ -68,7 +55,7 @@ export interface Transaction {
 
 export type TransactionInput = Pick<
   Transaction,
-  "description" | "amount" | "date" | "type" | "category" | "currency" | "exchange_rate"
+  "description" | "amount" | "date" | "category" | "currency" | "exchange_rate"
 >
 
 /**
@@ -113,20 +100,27 @@ export function periodLabel(year: number, month: number) {
   return month === 0 ? `${year}` : `${MONTHS[month - 1]} de ${year}`
 }
 
+/** Total gasto e número de lançamentos. */
 export function summarize(transactions: Transaction[]) {
-  let income = 0
-  let expense = 0
-  for (const t of transactions) {
-    if (t.type === "receita") income += t.amount
-    else expense += t.amount
-  }
-  return { income, expense, balance: income - expense }
+  let total = 0
+  for (const t of transactions) total += t.amount
+  return { total, count: transactions.length }
+}
+
+/**
+ * Em quantas unidades (dias no mês, meses no ano) dividir o total para obter a média.
+ * No período atual conta só o que já passou; períodos futuros usam o tamanho cheio.
+ */
+export function averageBase(year: number, month: number, todayIso = todayISO()) {
+  const [ty, tm, td] = todayIso.split("-").map(Number)
+  if (month === 0) return year === ty ? tm : 12
+  const daysInMonth = new Date(year, month, 0).getDate()
+  return year === ty && month === tm ? td : daysInMonth
 }
 
 export function expensesByCategory(transactions: Transaction[]) {
   const totals = new Map<Category, number>()
   for (const t of transactions) {
-    if (t.type !== "despesa") continue
     totals.set(t.category, (totals.get(t.category) ?? 0) + t.amount)
   }
   return [...totals.entries()]
@@ -139,22 +133,13 @@ export const MONTHS_SHORT = MONTHS.map((m) => m.slice(0, 3))
 /** Mês (1-12) de uma data "YYYY-MM-DD". */
 const monthOf = (iso: string) => Number(iso.slice(5, 7))
 
-/** Receitas, despesas e saldo de cada mês (sempre 12 posições). */
+/** Total gasto em cada mês (sempre 12 posições). */
 export function monthlyTotals(transactions: Transaction[]) {
-  const months = MONTHS_SHORT.map((label, i) => ({
-    month: i + 1,
-    label,
-    income: 0,
-    expense: 0,
-    balance: 0,
-  }))
+  const months = MONTHS_SHORT.map((label, i) => ({ month: i + 1, label, expense: 0 }))
   for (const t of transactions) {
     const m = months[monthOf(t.date) - 1]
-    if (!m) continue
-    if (t.type === "receita") m.income += t.amount
-    else m.expense += t.amount
+    if (m) m.expense += t.amount
   }
-  for (const m of months) m.balance = m.income - m.expense
   return months
 }
 
@@ -173,13 +158,10 @@ const normalizeKey = (s: string) =>
 
 /**
  * Tabela comparativa mês a mês, no formato de planilha:
- * uma linha por categoria (ou por descrição), separada em receitas e despesas.
+ * uma linha por categoria (ou por descrição) e o total de cada mês.
  */
 export function comparisonTable(transactions: Transaction[], groupBy: GroupBy) {
-  const sections: Record<TransactionType, Map<string, ComparisonRow>> = {
-    receita: new Map(),
-    despesa: new Map(),
-  }
+  const rows = new Map<string, ComparisonRow>()
   // Descrições com grafias diferentes ("Condomínio", "condominio ") viram uma só linha;
   // o rótulo exibido é a grafia mais usada (no empate, a mais recente).
   const spellings = new Map<string, Map<string, number>>()
@@ -187,7 +169,6 @@ export function comparisonTable(transactions: Transaction[], groupBy: GroupBy) {
   for (const t of sorted) {
     const label = groupBy === "categoria" ? t.category : t.description.trim()
     const key = normalizeKey(label)
-    const rows = sections[t.type]
     let row = rows.get(key)
     if (!row) {
       row = { key, label, values: Array(12).fill(0), total: 0 }
@@ -196,31 +177,20 @@ export function comparisonTable(transactions: Transaction[], groupBy: GroupBy) {
     row.values[monthOf(t.date) - 1] += t.amount
     row.total += t.amount
 
-    const counts = spellings.get(`${t.type}:${key}`) ?? new Map<string, number>()
+    const counts = spellings.get(key) ?? new Map<string, number>()
     counts.set(label, (counts.get(label) ?? 0) + 1)
-    spellings.set(`${t.type}:${key}`, counts)
+    spellings.set(key, counts)
   }
-  for (const type of ["receita", "despesa"] as const) {
-    for (const row of sections[type].values()) {
-      const counts = spellings.get(`${type}:${row.key}`)!
-      // Map preserva a ordem de inserção (mais recente primeiro), então o empate fica com a mais recente.
-      let best = row.label
-      for (const [label, n] of counts) if (n > (counts.get(best) ?? 0)) best = label
-      row.label = best
-    }
+  for (const row of rows.values()) {
+    const counts = spellings.get(row.key)!
+    // Map preserva a ordem de inserção (mais recente primeiro), então o empate fica com a mais recente.
+    let best = row.label
+    for (const [label, n] of counts) if (n > (counts.get(best) ?? 0)) best = label
+    row.label = best
   }
-  const byTotal = (map: Map<string, ComparisonRow>) =>
-    [...map.values()].sort((a, b) => b.total - a.total)
-
-  const monthly = monthlyTotals(transactions)
   return {
-    income: byTotal(sections.receita),
-    expense: byTotal(sections.despesa),
-    totals: {
-      income: monthly.map((m) => m.income),
-      expense: monthly.map((m) => m.expense),
-      balance: monthly.map((m) => m.balance),
-    },
+    rows: [...rows.values()].sort((a, b) => b.total - a.total),
+    totals: monthlyTotals(transactions).map((m) => m.expense),
   }
 }
 
@@ -238,7 +208,6 @@ export function toCSV(transactions: Transaction[], display: Currency) {
   const header = [
     "Data",
     "Descrição",
-    "Tipo",
     "Categoria",
     "Moeda",
     "Valor original",
@@ -248,7 +217,6 @@ export function toCSV(transactions: Transaction[], display: Currency) {
   const rows = transactions.map((t) => [
     formatDate(t.date),
     t.description,
-    t.type === "receita" ? "Receita" : "Despesa",
     t.category,
     t.currency,
     decimal(t.amount),

@@ -101,6 +101,7 @@
   --series-6: #008a17;
   --series-7: #6a4ce2;
   --series-8: #ec4647;
+  --series-9: #a3418f; /* 9ª categoria (Vestuário): conferida contra as outras 8 para daltonismo */
   --series-other: #8c8c8c; /* "Outros": cinza neutro, fora da paleta de cores */
 }
 
@@ -150,6 +151,7 @@
   --series-6: #0aac23;
   --series-7: #9887ef;
   --series-8: #eb6263;
+  --series-9: #a24f9a;
   --series-other: #9c9c9c;
 }
 

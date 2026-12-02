@@ -69,21 +69,21 @@ function Transactions({ initial }: { initial: Period }) {
 
   function exportCSV() {
     if (filtered.length === 0) {
-      toast.info("Não há transações para exportar.")
+      toast.info("Não há despesas para exportar.")
       return
     }
     const suffix =
       period.month === 0
         ? `${period.year}`
         : `${period.year}-${String(period.month).padStart(2, "0")}`
-    downloadCSV(filtered, `transacoes-${suffix}.csv`, currency)
+    downloadCSV(filtered, `despesas-${suffix}.csv`, currency)
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Transações</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Despesas</h1>
           <p className="text-sm text-muted-foreground">{periodLabel(period.year, period.month)}</p>
         </div>
         <div className="flex gap-2">
@@ -91,7 +91,7 @@ function Transactions({ initial }: { initial: Period }) {
             <DownloadIcon /> Exportar CSV
           </Button>
           <Button onClick={openNew}>
-            <PlusIcon /> Nova transação
+            <PlusIcon /> Nova despesa
           </Button>
         </div>
       </div>
@@ -136,31 +136,19 @@ function Transactions({ initial }: { initial: Period }) {
 
           {!loading && filtered.length > 0 && (
             <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
-              <span>{filtered.length} transações</span>
               <span>
-                Receitas:{" "}
-                <span className="font-medium text-income tabular-nums">
-                  {format(totals.income)}
-                </span>
+                {filtered.length} {filtered.length === 1 ? "despesa" : "despesas"}
               </span>
               <span>
-                Despesas:{" "}
-                <span className="font-medium text-expense tabular-nums">
-                  {format(totals.expense)}
-                </span>
-              </span>
-              <span>
-                Saldo:{" "}
-                <span className="font-medium text-foreground tabular-nums">
-                  {format(totals.balance)}
-                </span>
+                Total:{" "}
+                <span className="font-medium text-expense tabular-nums">{format(totals.total)}</span>
               </span>
             </div>
           )}
 
           {error && (
         <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          Não foi possível carregar as transações. {error}
+          Não foi possível carregar as despesas. {error}
         </p>
       )}
 
@@ -171,8 +159,8 @@ function Transactions({ initial }: { initial: Period }) {
             onDelete={remove}
             emptyMessage={
               transactions.length === 0
-                ? "Nenhuma transação neste período. Que tal adicionar a primeira?"
-                : "Nenhuma transação corresponde aos filtros."
+                ? "Nenhuma despesa neste período. Que tal adicionar a primeira?"
+                : "Nenhuma despesa corresponde aos filtros."
             }
           />
         </CardContent>

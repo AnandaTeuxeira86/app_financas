@@ -52,6 +52,7 @@ export function useTransactions(year: number, month: number) {
     const { data, error } = await createClient()
       .from("transactions")
       .select("*")
+      .eq("type", "despesa") // o app é só de gastos; receitas antigas ficam de fora
       .gte("date", start)
       .lt("date", end)
       .order("date", { ascending: false })
@@ -88,13 +89,13 @@ export function useTransactions(year: number, month: number) {
   }, [load])
 
   const create = async (input: TransactionInput) => {
-    const { error } = await createClient().from("transactions").insert(input)
+    const { error } = await createClient().from("transactions").insert({ ...input, type: "despesa" })
     if (error) throw error
     await load()
   }
 
   const update = async (id: string, input: TransactionInput) => {
-    const { error } = await createClient().from("transactions").update(input).eq("id", id)
+    const { error } = await createClient().from("transactions").update({ ...input, type: "despesa" }).eq("id", id)
     if (error) throw error
     await load()
   }

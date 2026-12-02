@@ -33,12 +33,10 @@ import { errorMessage } from "@/lib/errors"
 /** Valor original do lançamento e, se for de outra moeda, o equivalente na moeda de exibição. */
 function Amount({ t }: { t: Transaction }) {
   const { currency: display, format } = useDisplayCurrency()
-  const income = t.type === "receita"
   const foreign = t.currency !== display
   return (
     <span className="inline-flex flex-col items-end leading-tight">
-      <span className={cn("font-medium tabular-nums", income ? "text-income" : "text-expense")}>
-        {income ? "+ " : "− "}
+      <span className="font-medium text-expense tabular-nums">
         {formatMoney(t.amount, t.currency)}
       </span>
       {foreign && t.exchange_rate && (
@@ -98,7 +96,7 @@ export function TransactionList({
   loading,
   onEdit,
   onDelete,
-  emptyMessage = "Nenhuma transação encontrada.",
+  emptyMessage = "Nenhuma despesa encontrada.",
   compact = false,
 }: {
   transactions: Transaction[]
@@ -115,7 +113,7 @@ export function TransactionList({
     if (!pendingDelete || !onDelete) return
     try {
       await onDelete(pendingDelete.id)
-      toast.success("Transação excluída.")
+      toast.success("Despesa excluída.")
     } catch (err) {
       toast.error(errorMessage(err, "Não foi possível excluir."))
     }
@@ -193,7 +191,7 @@ export function TransactionList({
       <AlertDialog open={pendingDelete !== null} onOpenChange={(o) => !o && setPendingDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir transação?</AlertDialogTitle>
+            <AlertDialogTitle>Excluir despesa?</AlertDialogTitle>
             <AlertDialogDescription>
               “{pendingDelete?.description}” será removida permanentemente.
             </AlertDialogDescription>

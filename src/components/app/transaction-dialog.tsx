@@ -16,12 +16,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
-  CATEGORIES_BY_TYPE,
+  CATEGORIES,
   todayISO,
   type Category,
   type Transaction,
   type TransactionInput,
-  type TransactionType,
 } from "@/lib/finance"
 import { cn } from "@/lib/utils"
 import { errorMessage } from "@/lib/errors"
@@ -110,8 +109,7 @@ function TransactionForm({
   onSubmit: (input: TransactionInput) => Promise<void>
   onDone: () => void
 }) {
-  const [type, setType] = useState<TransactionType>(transaction?.type ?? "despesa")
-  const [category, setCategory] = useState<Category>(transaction?.category ?? CATEGORIES_BY_TYPE.despesa[0])
+  const [category, setCategory] = useState<Category>(transaction?.category ?? CATEGORIES[0])
   const [description, setDescription] = useState(transaction?.description ?? "")
   const [amount, setAmount] = useState(
     transaction ? String(transaction.amount).replace(".", ",") : ""
@@ -128,7 +126,7 @@ function TransactionForm({
   const [saving, setSaving] = useState(false)
   const latestRequest = useRef("")
 
-  const categories = CATEGORIES_BY_TYPE[type]
+  const categories = CATEGORIES
   const amountValue = parseDecimal(amount, true)
   const rateValue = parseDecimal(rate)
   const other: Currency = currency === "EUR" ? "BRL" : "EUR"
@@ -167,11 +165,6 @@ function TransactionForm({
       refreshRate(next)
   }
 
-  function changeType(next: TransactionType) {
-    setType(next)
-    if (!CATEGORIES_BY_TYPE[next].includes(category)) setCategory(CATEGORIES_BY_TYPE[next][0])
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!(amountValue > 0)) {
@@ -188,12 +181,11 @@ function TransactionForm({
         description: description.trim(),
         amount: Math.round(amountValue * 100) / 100,
         date,
-        type,
         category,
         currency,
         exchange_rate: Math.round(rateValue * 1e6) / 1e6,
       })
-      toast.success(transaction ? "Transação atualizada." : "Transação adicionada.")
+      toast.success(transaction ? "Despesa atualizada." : "Despesa adicionada.")
       onDone()
     } catch (err) {
       toast.error(errorMessage(err, "Não foi possível salvar."))
@@ -205,29 +197,9 @@ function TransactionForm({
   return (
     <form onSubmit={handleSubmit} className="grid gap-4">
       <DialogHeader>
-        <DialogTitle>{transaction ? "Editar transação" : "Nova transação"}</DialogTitle>
-        <DialogDescription>Preencha os dados da receita ou despesa.</DialogDescription>
+        <DialogTitle>{transaction ? "Editar despesa" : "Nova despesa"}</DialogTitle>
+        <DialogDescription>Registre quanto você gastou, quando e em quê.</DialogDescription>
       </DialogHeader>
-
-      <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Tipo">
-        {(["despesa", "receita"] as const).map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="radio"
-            aria-checked={type === t}
-            onClick={() => changeType(t)}
-            className={cn(
-              "rounded-md py-1.5 text-sm font-medium transition-colors",
-              type === t
-                ? cn("bg-background shadow-sm", t === "receita" ? "text-income" : "text-expense")
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {t === "receita" ? "Receita" : "Despesa"}
-          </button>
-        ))}
-      </div>
 
       <div className="grid gap-2">
         <Label htmlFor="description">Descrição</Label>

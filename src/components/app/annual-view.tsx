@@ -10,7 +10,7 @@ import { TransactionDialog } from "@/components/app/transaction-dialog"
 import { Button } from "@/components/ui/button"
 import { useTransactions } from "@/hooks/use-transactions"
 import { useDisplayCurrency } from "@/hooks/use-display-currency"
-import { convertAll, summarize } from "@/lib/finance"
+import { convertAll, expensesByCategory, summarize } from "@/lib/finance"
 
 export function AnnualView() {
   return <WithCurrentPeriod>{(today) => <Annual today={today} />}</WithCurrentPeriod>
@@ -24,6 +24,7 @@ function Annual({ today }: { today: Period }) {
   const { currency } = useDisplayCurrency()
   const shown = useMemo(() => convertAll(transactions, currency), [transactions, currency])
   const totals = useMemo(() => summarize(shown), [shown])
+  const top = useMemo(() => expensesByCategory(shown)[0] ?? null, [shown])
 
   return (
     <div className="space-y-6">
@@ -35,7 +36,7 @@ function Annual({ today }: { today: Period }) {
         <div className="flex flex-wrap gap-2">
           <YearSelect year={year} onChange={setYear} />
           <Button onClick={() => setDialogOpen(true)}>
-            <PlusIcon /> Nova transação
+            <PlusIcon /> Nova despesa
           </Button>
         </div>
       </div>
@@ -45,11 +46,11 @@ function Annual({ today }: { today: Period }) {
           role="alert"
           className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
-          Não foi possível carregar as transações. {error}
+          Não foi possível carregar as despesas. {error}
         </p>
       )}
 
-      <SummaryCards {...totals} loading={loading} />
+      <SummaryCards {...totals} top={top} year={year} month={0} loading={loading} />
       <MonthlyChart transactions={shown} year={year} loading={loading} />
       <ComparisonTable transactions={shown} year={year} today={today} loading={loading} />
 

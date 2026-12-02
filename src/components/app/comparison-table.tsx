@@ -20,7 +20,6 @@ import {
   downloadText,
   MONTHS,
   MONTHS_SHORT,
-  type ComparisonRow,
   type GroupBy,
   type Transaction,
 } from "@/lib/finance"
@@ -65,14 +64,9 @@ export function ComparisonTable({
       [label, ...values.map(money), money(values.reduce((a, b) => a + b, 0))]
     const rows = [
       [`Item (valores em ${currency})`, ...MONTHS, "Total"],
-      ["RECEITAS"],
-      ...table.income.map((r) => line(r.label, r.values)),
-      ["DESPESAS"],
-      ...table.expense.map((r) => line(r.label, r.values)),
+      ...table.rows.map((r) => line(r.label, r.values)),
       [],
-      line("Total receitas", table.totals.income),
-      line("Total despesas", table.totals.expense),
-      line("Saldo", table.totals.balance),
+      line("Total gasto", table.totals),
     ]
     downloadText(rows, `comparativo-${year}-${currency}.csv`)
   }
@@ -109,37 +103,12 @@ export function ComparisonTable({
 
   const total = (values: number[]) => values.reduce((a, b) => a + b, 0)
 
-  const renderSection = (title: string, rows: ComparisonRow[], tone: string) =>
-    rows.length === 0 ? null : (
-      <>
-        <TableRow className="hover:bg-transparent">
-          <TableCell
-            colSpan={14}
-            className={cn("pt-4 text-xs font-semibold tracking-wide uppercase", tone)}
-          >
-            <span className="sticky left-2">{title}</span>
-          </TableCell>
-        </TableRow>
-        {rows.map((r) => (
-          <TableRow key={r.key}>
-            <TableCell className={cn(stickyCell, "max-w-48 truncate font-medium")} title={r.label}>
-              {r.label}
-            </TableCell>
-            {renderValues({ values: r.values })}
-            <TableCell className="text-right font-medium tabular-nums">
-              {format(r.total)}
-            </TableCell>
-          </TableRow>
-        ))}
-      </>
-    )
-
   return (
     <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <CardTitle>Comparativo mensal</CardTitle>
-          <CardDescription>Quanto entrou e saiu em cada mês de {year}</CardDescription>
+          <CardDescription>Quanto você gastou em cada item, mês a mês, em {year}</CardDescription>
         </div>
         <div className="flex flex-wrap gap-2">
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Agrupar">
@@ -171,7 +140,7 @@ export function ComparisonTable({
           <Skeleton className="h-64 w-full" />
         ) : transactions.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">
-            Nenhuma transação registrada em {year}.
+            Nenhuma despesa registrada em {year}.
           </p>
         ) : (
           <Table className="text-sm whitespace-nowrap">
@@ -195,45 +164,24 @@ export function ComparisonTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {renderSection("Receitas", table.income, "text-income")}
-              {renderSection("Despesas", table.expense, "text-expense")}
-
-              {/* Totais */}
-              <TableRow className="border-t-2 hover:bg-transparent">
-                <TableCell className={cn(stickyCell, "font-medium text-income")}>Total receitas</TableCell>
-                {renderValues({ values: table.totals.income, className: "text-income" })}
-                <TableCell className="text-right font-semibold text-income tabular-nums">
-                  {format(total(table.totals.income))}
-                </TableCell>
-              </TableRow>
-              <TableRow className="hover:bg-transparent">
-                <TableCell className={cn(stickyCell, "font-medium text-expense")}>Total despesas</TableCell>
-                {renderValues({ values: table.totals.expense, className: "text-expense" })}
-                <TableCell className="text-right font-semibold text-expense tabular-nums">
-                  {format(total(table.totals.expense))}
-                </TableCell>
-              </TableRow>
-              <TableRow className="bg-muted/50 hover:bg-muted/50">
-                <TableCell className={cn(stickyCell, "bg-muted font-semibold")}>Saldo</TableCell>
-                {table.totals.balance.map((v, i) => (
-                  <TableCell
-                    key={i}
-                    className={cn(
-                      "text-right font-semibold tabular-nums",
-                      v < 0 && "text-expense",
-                      isFuture(i) && "opacity-50"
-                    )}
-                  >
-                    {format(v)}
+              {table.rows.map((r) => (
+                <TableRow key={r.key}>
+                  <TableCell className={cn(stickyCell, "max-w-48 truncate font-medium")} title={r.label}>
+                    {r.label}
                   </TableCell>
-                ))}
-                <TableCell
-                  className={cn(
-                    "text-right font-semibold tabular-nums",
-                    total(table.totals.balance) < 0 && "text-expense"
-                  )}
-                >
-                  {format(total(table.totals.balance))}
+                  {renderValues({ values: r.values })}
+                  <TableCell className="text-right font-medium tabular-nums">{format(r.total)}</TableCell>
+                </TableRow>
+              ))}
+
+              {/* Total do mês */}
+              <TableRow className="border-t-2 bg-muted/50 hover:bg-muted/50">
+                <TableCell className={cn(stickyCell, "bg-muted font-semibold text-expense")}>
+                  Total gasto
+                </TableCell>
+                {renderValues({ values: table.totals, className: "font-semibold text-expense" })}
+                <TableCell className="text-right font-semibold text-expense tabular-nums">
+                  {format(total(table.totals))}
                 </TableCell>
               </TableRow>
             </TableBody>

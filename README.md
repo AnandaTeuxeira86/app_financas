@@ -1,6 +1,6 @@
 # Finanças — controle financeiro pessoal
 
-Web app para registrar receitas e despesas, organizar por categoria e acompanhar o saldo mensal.
+Web app de gestão de gastos: registre despesas, organize por categoria e veja para onde vai o dinheiro.
 
 **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui · Recharts · Supabase (Auth + PostgreSQL com RLS) · Vercel
 
@@ -8,9 +8,9 @@ Web app para registrar receitas e despesas, organizar por categoria e acompanhar
 
 - **Landing page** (`/`) com apresentação do produto
 - **Autenticação** por e-mail/senha (`/login`, `/cadastro`), com rotas protegidas via `src/proxy.ts`
-- **Dashboard** (`/dashboard`): cards de Receitas, Despesas e Saldo, gráfico de rosca das despesas por categoria e últimas transações
-- **Transações** (`/transacoes`): criar, editar e excluir; filtros por mês/ano e categoria; busca por descrição (ignora acentos)
-- **Exportar CSV** das transações filtradas (separador `;` e UTF-8 com BOM, abre direto no Excel)
+- **Dashboard** (`/dashboard`): cards de Total gasto, Média e Maior categoria, gráfico de rosca por categoria e últimas despesas
+- **Despesas** (`/transacoes`): criar, editar e excluir; filtros por mês/ano e categoria; busca por descrição (ignora acentos)
+- **Exportar CSV** das despesas filtradas (separador `;` e UTF-8 com BOM, abre direto no Excel)
 - **Responsivo**: tabela no desktop, lista e navegação inferior no mobile
 - **Row Level Security**: cada usuário só acessa as próprias transações
 

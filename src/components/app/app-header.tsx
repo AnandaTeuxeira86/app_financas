@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils"
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
-  { href: "/transacoes", label: "Transações", icon: ListIcon },
+  { href: "/transacoes", label: "Despesas", icon: ListIcon },
   { href: "/anual", label: "Anual", icon: CalendarRangeIcon },
 ]
 

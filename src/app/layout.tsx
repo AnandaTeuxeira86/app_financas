@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s · Finanças",
   },
   description:
-    "Registre receitas e despesas, organize por categoria e acompanhe seu saldo mensal em um dashboard simples.",
+    "Registre seus gastos, organize por categoria e acompanhe para onde vai o dinheiro em um dashboard simples.",
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

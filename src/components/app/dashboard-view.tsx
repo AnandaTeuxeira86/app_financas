@@ -67,18 +67,24 @@ function Dashboard({ initial }: { initial: Period }) {
             onChange={(year, month) => setPeriod({ year, month })}
           />
           <Button onClick={openNew}>
-            <PlusIcon /> Nova transação
+            <PlusIcon /> Nova despesa
           </Button>
         </div>
       </div>
 
       {error && (
         <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          Não foi possível carregar as transações. {error}
+          Não foi possível carregar as despesas. {error}
         </p>
       )}
 
-      <SummaryCards {...totals} loading={loading} />
+      <SummaryCards
+        {...totals}
+        top={byCategory[0] ?? null}
+        year={period.year}
+        month={period.month}
+        loading={loading}
+      />
 
       {/* No modo "Ano inteiro", mostra a evolução mês a mês */}
       {isYear && <MonthlyChart transactions={shown} year={period.year} loading={loading} />}
@@ -89,7 +95,7 @@ function Dashboard({ initial }: { initial: Period }) {
         </div>
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Últimas transações</CardTitle>
+            <CardTitle>Últimas despesas</CardTitle>
             <Link href="/transacoes" className={buttonVariants({ variant: "ghost", size: "sm" })}>
               Ver todas <ArrowRightIcon />
             </Link>
@@ -101,7 +107,7 @@ function Dashboard({ initial }: { initial: Period }) {
               loading={loading}
               onEdit={openEdit}
               onDelete={remove}
-              emptyMessage="Nenhuma transação neste período."
+              emptyMessage="Nenhuma despesa neste período."
             />
           </CardContent>
         </Card>

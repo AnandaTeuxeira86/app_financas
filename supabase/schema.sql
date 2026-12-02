@@ -6,7 +6,7 @@ create table if not exists public.transactions (
   description text not null check (char_length(description) between 1 and 200),
   amount      numeric(12, 2) not null check (amount > 0),
   date        date not null,
-  type        text not null check (type in ('receita', 'despesa')),
+  type        text not null default 'despesa' check (type in ('receita', 'despesa')),
   category    text not null,
   created_at  timestamptz not null default now()
 );
@@ -19,7 +19,8 @@ update public.transactions set category = 'Restaurante' where category = 'Alimen
 alter table public.transactions add constraint transactions_category_check
   check (category in (
     'Supermercado', 'Restaurante', 'Transporte', 'Aluguel', 'Lazer', 'Saúde', 'Educação',
-    'Diarista', 'Salário', 'Freelance', 'Outros'));
+    'Vestuário', 'Diarista', 'Outros',
+    'Salário', 'Freelance')); -- Salário/Freelance: só para receitas antigas (o app agora registra apenas despesas)
 
 -- Moeda da transação e cotação congelada no lançamento (quantos reais valia 1 euro).
 -- "add column if not exists" permite rodar este script de novo num banco já existente.
@@ -56,3 +57,6 @@ create policy "transactions_delete_own" on public.transactions
 -- Permissão de acesso à tabela para usuários logados (as políticas acima
 -- continuam limitando cada um às próprias linhas). Visitantes anônimos não têm acesso.
 grant select, insert, update, delete on public.transactions to authenticated;
+
+-- O app passou a registrar só despesas: novas linhas nascem como 'despesa'.
+alter table public.transactions alter column type set default 'despesa';
