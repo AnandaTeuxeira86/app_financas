@@ -10,6 +10,7 @@ Web app de gestão de gastos: registre despesas, organize por categoria e veja p
 - **Autenticação** por e-mail/senha (`/login`, `/cadastro`), com rotas protegidas via `src/proxy.ts`
 - **Dashboard** (`/dashboard`): cards de Total gasto, Média e Maior categoria, gráfico de rosca por categoria e últimas despesas
 - **Despesas** (`/transacoes`): criar, editar e excluir; filtros por mês/ano e categoria; busca por descrição (ignora acentos)
+- **Importar extrato em PDF** (Caixa Directa/CGD): lê o PDF no navegador, sugere categorias (histórico → nome do estabelecimento → categoria do banco), marca duplicatas e grava tudo de uma vez após revisão
 - **Exportar CSV** das despesas filtradas (separador `;` e UTF-8 com BOM, abre direto no Excel)
 - **Responsivo**: tabela no desktop, lista e navegação inferior no mobile
 - **Row Level Security**: cada usuário só acessa as próprias transações

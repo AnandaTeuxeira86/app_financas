@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
-import { DownloadIcon, PlusIcon, SearchIcon } from "lucide-react"
+import { DownloadIcon, FileUpIcon, PlusIcon, SearchIcon } from "lucide-react"
 import { PeriodFilter, WithCurrentPeriod, type Period } from "@/components/app/period-filter"
+import { ImportDialog } from "@/components/app/import-dialog"
 import { TransactionDialog } from "@/components/app/transaction-dialog"
 import { TransactionList } from "@/components/app/transaction-list"
 import { Button } from "@/components/ui/button"
@@ -39,8 +40,9 @@ function Transactions({ initial }: { initial: Period }) {
   const [category, setCategory] = useState<string>(ALL)
   const [search, setSearch] = useState("")
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editing, setEditing] = useState<Transaction | null>(null)
-  const { transactions, loading, error, create, update, remove } = useTransactions(
+  const { transactions, loading, error, create, createMany, update, remove } = useTransactions(
     period.year,
     period.month
   )
@@ -86,9 +88,12 @@ function Transactions({ initial }: { initial: Period }) {
           <h1 className="text-2xl font-semibold tracking-tight">Despesas</h1>
           <p className="text-sm text-muted-foreground">{periodLabel(period.year, period.month)}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={exportCSV}>
             <DownloadIcon /> Exportar CSV
+          </Button>
+          <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <FileUpIcon /> Importar extrato
           </Button>
           <Button onClick={openNew}>
             <PlusIcon /> Nova despesa
@@ -172,6 +177,7 @@ function Transactions({ initial }: { initial: Period }) {
         transaction={editing}
         onSubmit={(input) => (editing ? update(editing.id, input) : create(input))}
       />
+      <ImportDialog open={importOpen} onOpenChange={setImportOpen} onImport={createMany} />
     </div>
   )
 }

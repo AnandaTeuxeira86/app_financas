@@ -16,11 +16,13 @@ create table if not exists public.transactions (
 alter table public.transactions drop constraint if exists transactions_category_check;
 update public.transactions set category = 'Aluguel' where category = 'Moradia';
 update public.transactions set category = 'Restaurante' where category = 'Alimentação';
+-- Salário e Freelance (de quando o app tinha receitas) deixaram de existir:
+-- as receitas antigas de teste com essas categorias são apagadas.
+delete from public.transactions where category in ('Salário', 'Freelance');
 alter table public.transactions add constraint transactions_category_check
   check (category in (
-    'Supermercado', 'Restaurante', 'Transporte', 'Aluguel', 'Lazer', 'Saúde', 'Educação',
-    'Vestuário', 'Diarista', 'Outros',
-    'Salário', 'Freelance')); -- Salário/Freelance: só para receitas antigas (o app agora registra apenas despesas)
+    'Supermercado', 'Restaurante', 'Transporte', 'Carro', 'Aluguel', 'Diarista', 'Vestuário',
+    'Lazer', 'Esporte', 'Saúde', 'Educação', 'Compras', 'Seguros', 'Transf. Bancária', 'Outros'));
 
 -- Moeda da transação e cotação congelada no lançamento (quantos reais valia 1 euro).
 -- "add column if not exists" permite rodar este script de novo num banco já existente.

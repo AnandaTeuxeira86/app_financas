@@ -100,11 +100,21 @@ export function useTransactions(year: number, month: number) {
     await load()
   }
 
+  /** Vários lançamentos de uma vez (importação de extrato): tudo ou nada. */
+  const createMany = async (inputs: TransactionInput[]) => {
+    if (inputs.length === 0) return
+    const { error } = await createClient()
+      .from("transactions")
+      .insert(inputs.map((input) => ({ ...input, type: "despesa" })))
+    if (error) throw error
+    await load()
+  }
+
   const remove = async (id: string) => {
     const { error } = await createClient().from("transactions").delete().eq("id", id)
     if (error) throw error
     await load()
   }
 
-  return { transactions, loading, error, create, update, remove }
+  return { transactions, loading, error, create, createMany, update, remove }
 }

@@ -80,3 +80,33 @@ export function fetchEurBrlRate(date: string): Promise<RateQuote> {
   return quote
 }
 
+/**
+ * Cotações de várias datas numa única chamada (usado na importação de extratos).
+ * Cada data recebe a cotação do próprio dia ou do último dia útil anterior.
+ * Datas sem cotação (ex.: serviço fora do ar) ficam de fora do Map.
+ */
+export async function fetchEurBrlRates(dates: string[]): Promise<Map<string, number>> {
+  const result = new Map<string, number>()
+  const sorted = [...new Set(dates)].filter(Boolean).sort()
+  if (sorted.length === 0) return result
+
+  const today = localToday()
+  const start = sorted[0] > today ? today : sorted[0]
+  const end = sorted[sorted.length - 1] > today ? today : sorted[sorted.length - 1]
+  const res = await fetch(`https://api.frankfurter.dev/v1/${start}..${end}?base=EUR&symbols=BRL`)
+  if (!res.ok) throw new Error(`Cotação indisponível (${res.status})`)
+  const json = (await res.json()) as { rates: Record<string, { BRL?: number }> }
+  const days = Object.entries(json.rates ?? {})
+    .filter(([, r]) => r.BRL)
+    .map(([d, r]) => [d, r.BRL!] as const)
+    .sort(([a], [b]) => a.localeCompare(b))
+
+  // Para cada data, a última cotação publicada até ela.
+  let i = 0
+  let current: number | undefined
+  for (const date of sorted) {
+    while (i < days.length && days[i][0] <= date) current = days[i++][1]
+    if (current) result.set(date, current)
+  }
+  return result
+}

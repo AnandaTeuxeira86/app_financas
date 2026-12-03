@@ -101,7 +101,12 @@
   --series-6: #008a17;
   --series-7: #6a4ce2;
   --series-8: #ec4647;
-  --series-9: #a3418f; /* 9ª categoria (Vestuário): conferida contra as outras 8 para daltonismo */
+  --series-9: #a3418f; /* Categorias extras (9 a 14): cores conferidas contra as demais para daltonismo */
+  --series-10: #795548;
+  --series-11: #1b3a5c;
+  --series-12: #4a148c;
+  --series-13: #80deea;
+  --series-14: #ffcc80;
   --series-other: #8c8c8c; /* "Outros": cinza neutro, fora da paleta de cores */
 }
 
@@ -152,6 +157,11 @@
   --series-7: #9887ef;
   --series-8: #eb6263;
   --series-9: #a24f9a;
+  --series-10: #8a5a36;
+  --series-11: #c9d4f0;
+  --series-12: #5e35b1;
+  --series-13: #4dd0e1;
+  --series-14: #ffab91;
   --series-other: #9c9c9c;
 }
 
