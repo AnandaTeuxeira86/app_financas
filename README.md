@@ -13,7 +13,9 @@ Web app de gestão de gastos: registre despesas, organize por categoria e veja p
 - **Importar extrato em PDF** (Caixa Directa/CGD): lê o PDF no navegador, sugere categorias (histórico → nome do estabelecimento → categoria do banco), marca duplicatas e grava tudo de uma vez após revisão
 - **Exportar CSV** das despesas filtradas (separador `;` e UTF-8 com BOM, abre direto no Excel)
 - **Responsivo**: tabela no desktop, lista e navegação inferior no mobile
-- **Row Level Security**: cada usuário só acessa as próprias transações
+- **Família** (`/familia`): convide alguém com um código; todos os membros veem e editam as mesmas despesas, e a lista mostra quem lançou cada uma
+- **Histórico**: o banco registra quem criou, editou ou excluiu cada despesa (com o antes e o depois de cada campo)
+- **Row Level Security**: cada pessoa só acessa as despesas da própria família
 
 ## Como rodar
 

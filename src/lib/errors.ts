@@ -13,7 +13,11 @@ export function errorMessage(err: unknown, fallback = "Algo deu errado. Tente no
   if (!message) return fallback
   if (/permission denied for table/i.test(message))
     return "O banco de dados recusou o acesso às transações. Verifique se o script supabase/schema.sql (incluindo o GRANT no final) foi executado no Supabase."
-  if (/Could not find the '.*' column|column .* does not exist|violates check constraint/i.test(message))
+  if (
+    /Could not find the '.*' column|column .* does not exist|violates check constraint|Could not find the function|function .* does not exist|null value in column "household_id"/i.test(
+      message
+    )
+  )
     return "O banco de dados está desatualizado. Execute novamente o script supabase/schema.sql no SQL Editor do Supabase."
   if (/relation .* does not exist|Could not find the table/i.test(message))
     return "A tabela de transações não existe. Execute o script supabase/schema.sql no SQL Editor do Supabase."

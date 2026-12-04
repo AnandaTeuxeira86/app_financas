@@ -24,6 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useHousehold } from "@/components/app/household-provider"
 import { useDisplayCurrency } from "@/hooks/use-display-currency"
 import { convertAmount, formatMoney } from "@/lib/currency"
 import { formatDate, type Transaction } from "@/lib/finance"
@@ -47,6 +48,19 @@ function Amount({ t }: { t: Transaction }) {
           ≈ {format(convertAmount(t.amount, t.currency, display, t.exchange_rate))}
         </span>
       )}
+    </span>
+  )
+}
+
+/** "por Ana" (quem lançou) e, se outra pessoa alterou depois, "· editado por Beto". Só com 2+ membros. */
+function Author({ t }: { t: Transaction }) {
+  const { members, nameOf } = useHousehold()
+  if (members.length < 2) return null
+  const edited = t.updated_by && t.updated_by !== t.user_id
+  return (
+    <span className="text-xs font-normal text-muted-foreground">
+      por {nameOf(t.user_id)}
+      {edited && ` · editado por ${nameOf(t.updated_by)}`}
     </span>
   )
 }
@@ -156,7 +170,10 @@ export function TransactionList({
             {transactions.map((t) => (
               <TableRow key={t.id}>
                 <TableCell className="text-muted-foreground tabular-nums">{formatDate(t.date)}</TableCell>
-                <TableCell className="max-w-xs truncate font-medium">{t.description}</TableCell>
+                <TableCell className="max-w-xs font-medium">
+                  <span className="block truncate">{t.description}</span>
+                  <Author t={t} />
+                </TableCell>
                 <TableCell>
                   <Badge variant="secondary">{t.category}</Badge>
                 </TableCell>
@@ -180,6 +197,9 @@ export function TransactionList({
               <p className="truncate font-medium">{t.description}</p>
               <p className="text-xs text-muted-foreground">
                 {formatDate(t.date)} · {t.category}
+              </p>
+              <p className="truncate">
+                <Author t={t} />
               </p>
             </div>
             <Amount t={t} />

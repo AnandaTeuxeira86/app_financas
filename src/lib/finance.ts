@@ -61,6 +61,11 @@ export interface Transaction {
   /** Cotação congelada no lançamento: quantos reais valia 1 euro. */
   exchange_rate: number | null
   created_at: string
+  /** Família dona da despesa (todos os membros veem e editam). */
+  household_id: string
+  /** Quem fez a última alteração (preenchido pelo banco). */
+  updated_by: string | null
+  updated_at: string | null
 }
 
 export type TransactionInput = Pick<

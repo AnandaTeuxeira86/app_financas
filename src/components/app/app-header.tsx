@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
-import { CalendarRangeIcon, LayoutDashboardIcon, ListIcon, LogOutIcon, UserIcon } from "lucide-react"
+import { CalendarRangeIcon, LayoutDashboardIcon, ListIcon, LogOutIcon, UserIcon, UsersIcon } from "lucide-react"
 import { CurrencyToggle } from "@/components/app/currency-toggle"
 import { Logo } from "@/components/app/logo"
 import { ThemeToggle } from "@/components/app/theme-toggle"
@@ -24,6 +24,7 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
   { href: "/transacoes", label: "Despesas", icon: ListIcon },
   { href: "/anual", label: "Anual", icon: CalendarRangeIcon },
+  { href: "/familia", label: "Família", icon: UsersIcon },
 ]
 
 export function AppHeader() {
@@ -95,7 +96,7 @@ export function AppHeader() {
         </div>
       </div>
       {/* Navegação inferior no mobile */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-1 border-t bg-background p-2 sm:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 gap-1 border-t bg-background p-2 sm:hidden">
         {navLinks("justify-center")}
       </nav>
     </header>
