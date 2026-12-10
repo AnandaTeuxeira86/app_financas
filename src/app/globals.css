@@ -107,6 +107,8 @@
   --series-12: #4a148c;
   --series-13: #80deea;
   --series-14: #ffcc80;
+  --series-15: #d500f9;
+  --series-16: #64dd17;
   --series-other: #8c8c8c; /* "Outros": cinza neutro, fora da paleta de cores */
 }
 
@@ -162,6 +164,8 @@
   --series-12: #5e35b1;
   --series-13: #4dd0e1;
   --series-14: #ffab91;
+  --series-15: #e040fb;
+  --series-16: #d4e157;
   --series-other: #9c9c9c;
 }
 

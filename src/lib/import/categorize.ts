@@ -26,6 +26,10 @@ const SPECIFIC_RULES: [Category, string[]][] = [
   // Pagamentos a pessoas/empresas específicas vêm antes da regra geral de transferências.
   ["Diarista", ["TRFCLAUDIAQUEIROZ"]],
   ["Carro", ["MATRIZAUTO"]],
+  ["Supermercado", ["MAFONTESPEREIRA"]],
+  ["Compras", ["NORMALAS", "TIGERSALDANHA"]],
+  ["Beleza", ["ESPACOBRASILCABEL"]],
+  ["Telefone/Net", ["MEOSA"]],
   ["Esporte", ["VIVAGYM", "JAZZYDANCE", "GYM", "FITNESS", "GINASIO", "CROSSFIT", "PILATES", "YOGA", "PADEL"]],
 ]
 
@@ -50,7 +54,7 @@ const RULES: [Category, string[]][] = [
     [
       "CAFE", "CAFFE", "CAFNICOLA", "RESTAUR", "BRASSERIE", "CERVEJARIA", "IZAKAYA", "PIZZ", "SUSHI", "BURGER",
       "MCDONALD", "PADARIA", "PASTELARIA", "BALTHAZAR", "AMELIA", "PRAIANOPARQUE", "BAIADOPEIXE", "FISHBELEM",
-      "DOLCEVITA", "TASCA", "TABERNA", "QUIOSQUE", "BARCENTRAL", "BARCANGURU", "CAISDARIBEIRA", "TIGERSALDANHA",
+      "DOLCEVITA", "TASCA", "TABERNA", "QUIOSQUE", "BARCENTRAL", "BARCANGURU", "CAISDARIBEIRA",
       "LISBOALINDA", "TEIMAR", "UBEREATS", "GLOVO", "BOLTFOOD",
     ],
   ],
@@ -75,6 +79,8 @@ const RULES: [Category, string[]][] = [
       "TOYSRUS", "TEATRO", "MUSEU", "NETFLIX", "SPOTIFY", "DISNEY", "HBO", "TIVOLI",
     ],
   ],
+  ["Beleza", ["CABELEIREIR", "BARBEARIA", "MANICURE", "ESTETICA", "SALAODEBELEZA", "NAILS"]],
+  ["Telefone/Net", ["VODAFONE", "NOSCOMUNICACOES", "NOWO", "DIGIPORTUGAL"]],
   ["Educação", ["SCHOOL", "ESCOLA", "COLEGIO", "UNIVERSIDADE", "LIVRARIA", "BERTRAND"]],
 ]
 

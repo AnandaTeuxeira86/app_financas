@@ -26,8 +26,21 @@ update public.transactions set category = 'Restaurante' where category = 'Alimen
 delete from public.transactions where category in ('Salário', 'Freelance');
 alter table public.transactions add constraint transactions_category_check
   check (category in (
-    'Supermercado', 'Restaurante', 'Transporte', 'Carro', 'Aluguel', 'Diarista', 'Vestuário',
-    'Lazer', 'Esporte', 'Saúde', 'Educação', 'Compras', 'Seguros', 'Transf. Bancária', 'Outros'));
+    'Supermercado', 'Restaurante', 'Transporte', 'Carro', 'Aluguel', 'Diarista', 'Vestuário', 'Beleza',
+    'Lazer', 'Esporte', 'Saúde', 'Educação', 'Compras', 'Seguros', 'Telefone/Net', 'Transf. Bancária', 'Outros'));
+
+-- Estabelecimentos com categoria definida por você: corrige também as despesas já cadastradas.
+-- Compara a descrição sem espaços/pontuação ("MEO SA" → "MEOSA"), como a importação faz.
+update public.transactions t set category = r.category
+from (values
+  ('MEOSA', 'Telefone/Net'),
+  ('ESPACOBRASILCABEL', 'Beleza'),
+  ('NORMALAS', 'Compras'),
+  ('TIGERSALDANHA', 'Compras'),
+  ('MAFONTESPEREIRA', 'Supermercado')
+) as r(keyword, category)
+where upper(regexp_replace(t.description, '[^A-Za-z0-9]', '', 'g')) like '%' || r.keyword || '%'
+  and t.category <> r.category;
 
 -- Moeda da transação e cotação congelada no lançamento (quantos reais valia 1 euro).
 alter table public.transactions
