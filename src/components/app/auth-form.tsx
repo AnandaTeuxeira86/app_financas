@@ -17,9 +17,13 @@ const ERROR_MESSAGES: Record<string, string> = {
   "User already registered": "Este e-mail já está cadastrado.",
   "email rate limit exceeded":
     "Muitos e-mails enviados em pouco tempo. Aguarde alguns minutos e tente de novo.",
+  "New password should be different from the old password.":
+    "A nova senha precisa ser diferente da senha antiga.",
+  "Password should be at least 6 characters.": "A senha precisa ter pelo menos 6 caracteres.",
+  "Auth session missing!": "O link expirou. Peça um novo e-mail de redefinição.",
 }
 
-function translate(message: string) {
+export function translate(message: string) {
   if (ERROR_MESSAGES[message]) return ERROR_MESSAGES[message]
   const wait = message.match(/after (\d+) seconds?/)
   if (wait) return `Aguarde ${wait[1]} segundos para tentar de novo.`
@@ -135,7 +139,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             <Input id="email" name="email" type="email" autoComplete="email" required />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Senha</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="password">Senha</Label>
+              {!isSignup && (
+                <Link href="/esqueci-senha" className="text-sm text-primary hover:underline">
+                  Esqueci minha senha
+                </Link>
+              )}
+            </div>
             <Input
               id="password"
               name="password"

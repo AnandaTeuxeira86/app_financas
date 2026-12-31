@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env"
 
 const PROTECTED = ["/dashboard", "/transacoes", "/anual", "/familia"]
-const AUTH_PAGES = ["/login", "/cadastro"]
+const AUTH_PAGES = ["/login", "/cadastro", "/esqueci-senha"]
 
 export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured) return NextResponse.next({ request })
